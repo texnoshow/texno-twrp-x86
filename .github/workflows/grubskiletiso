@@ -1,0 +1,21 @@
+name: Build Clean GRUB ISO Skeleton
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate GRUB ISO
+        run: |
+          sudo apt-get update && sudo apt-get install -y xorriso grub-pc-bin grub-efi-ia32-bin grub-efi-amd64-bin mtools
+          mkdir -p iso/boot/grub
+          printf 'set timeout=3\nmenuentry "TWRP Recovery" {\n  linux /kernel root=/dev/ram0 androidboot.selinux=permissive nomodeset\n  initrd /initrd.img\n}\n' > iso/boot/grub/grub.cfg
+          grub-mkrescue -o grub-loader.iso iso
+
+      - name: Upload Loader ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: grub-loader-iso
+          path: grub-loader.iso
